@@ -1,0 +1,7 @@
+{
+  "Primary On-Call SRE": "Alex Mercer (sre-lead@devops.org)",
+  "Incident Commander": "Sarah Connor (commander@devops.org)",
+  "Platform Engineer": "David Zhang (platform@devops.org)",
+  "Infrastructure Lead": "Elena Rostova (infra@devops.org)",
+  "Database Administrator": "Marcus Vance (dba@devops.org)"
+}

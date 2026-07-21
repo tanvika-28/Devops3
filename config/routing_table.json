@@ -1,0 +1,8 @@
+{
+  "MEMORY_LEAK_P1": "Primary On-Call SRE",
+  "MEMORY_LEAK_P2": "Platform Engineer",
+  "CPU_SATURATION_P1": "Primary On-Call SRE",
+  "CPU_SATURATION_P2": "Infrastructure Lead",
+  "CASCADING_FAILURE_P1": "Incident Commander",
+  "DB_SLOWDOWN_CACHE_STAMPEDE_P2": "Database Administrator"
+}
