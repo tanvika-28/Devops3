@@ -6,7 +6,24 @@ import time
 from typing import Dict, Any
 from pipeline.state import AgentState
 
+_telemetry_queue = []
+
+def push_telemetry_bundle(bundle: Dict[str, Any]):
+    _telemetry_queue.append(bundle)
+
 def collect_node(state: AgentState) -> AgentState:
+    if _telemetry_queue:
+        bundle = _telemetry_queue.pop(0)
+        return state.evolve(
+            episode_id=bundle.get("episode_id", "ep-demo-001"),
+            elapsed_s=bundle.get("elapsed_s", 0.0),
+            collected_at=time.time(),
+            raw_metrics=bundle.get("metrics", {}),
+            raw_log=bundle.get("log", {}),
+            raw_spans=bundle.get("traces", {}).get("spans", []),
+            raw_alerts=bundle.get("alerts", [])
+        )
+
     raw_metrics = state.raw_metrics or {
         "cpu_utilization": 84.5,
         "memory_utilization": 0.78,
@@ -34,3 +51,4 @@ def collect_node(state: AgentState) -> AgentState:
         raw_log=raw_log,
         raw_spans=raw_spans
     )
+

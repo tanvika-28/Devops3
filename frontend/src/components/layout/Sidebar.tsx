@@ -394,6 +394,38 @@ export const FAILURE_MODES: FailureModeItem[] = [
     ]
   },
   {
+    id: "cache_stampede",
+    name: "Cache Stampede",
+    severity: "P2",
+    icon: Database,
+    episodeId: "ep_00025_CACHE_STAMPEDE",
+    incidentId: "INC-1874",
+    predictedFailure: "Cache Exhaustion",
+    ttf: "5m 15s",
+    prob: 92,
+    metricName: "cache_miss_rate",
+    metricValue: "87.3 %",
+    metricTrend: "Spiking ▲",
+    classifierConfidence: 94,
+    warnCount: 4,
+    criticalCount: 2,
+    rulesMatched: 3,
+    blastSize: 3,
+    dataStreamPct: 98,
+    reliabilityState: "Degrading",
+    mtbf: "92.5%",
+    mttr: "2.0 h",
+    weibull: "85.0%",
+    runbooks: [
+      "Pre-warm Cache",
+      "Enable Query Cache",
+      "Scale Redis Replica",
+      "Throttle Cache Misses",
+      "Inspect Cache Keys",
+      "Check Redis CPU"
+    ]
+  },
+  {
     id: "unknown",
     name: "Unknown",
     severity: "P4",
@@ -467,7 +499,7 @@ export function Sidebar({ selectedModeId, onSelectMode }: SidebarProps) {
           FAILURE MODES
         </p>
         <span className="text-[10px] font-mono text-slate-400 bg-[#16182c] px-2 py-0.5 rounded border border-[#232742]">
-          12 Modes
+          {FAILURE_MODES.length} Modes
         </span>
       </div>
 

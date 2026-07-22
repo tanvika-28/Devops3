@@ -26,10 +26,19 @@ def remediation_recommendation_node(state: AgentState) -> AgentState:
         ]
     }
 
+    runbook_map = {
+        "MEMORY_LEAK": "knowledge_base/runbooks/memory_leak.sh",
+        "CPU_SATURATION": "knowledge_base/runbooks/cpu_scale_out.sh",
+        "DB_SLOWDOWN_CACHE_STAMPEDE": "knowledge_base/runbooks/cache_warm.sh",
+        "BAD_DEPLOY": "knowledge_base/runbooks/rollback.sh",
+        "CASCADING_FAILURE": "knowledge_base/runbooks/circuit_break.sh",
+    }
+
     actions = mode_actions.get(mode, mode_actions["MEMORY_LEAK"])
+    runbook = runbook_map.get(mode, f"knowledge_base/runbooks/{mode.lower()}.sh" if mode else "knowledge_base/runbooks/circuit_break.sh")
 
     return state.evolve(
         recommended_actions=actions,
-        selected_runbook=f"runbooks/{actions[0].lower().replace(' ', '_')}.sh",
+        selected_runbook=runbook,
         remediation_action=actions[0]
     )

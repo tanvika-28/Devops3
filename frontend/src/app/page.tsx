@@ -20,6 +20,7 @@ export default function AIOpsDashboard() {
   const [reliabilityData, setReliabilityData] = useState<any[]>([]);
   const [evidenceTab, setEvidenceTab] = useState<"metrics" | "logs" | "traces">("metrics");
   const [logsList, setLogsList] = useState<any[]>([]);
+  const [activeIncidentsCount, setActiveIncidentsCount] = useState<number>(0);
 
   // Update active mode, generate trend data & Weibull reliability curve
   useEffect(() => {
@@ -91,6 +92,30 @@ export default function AIOpsDashboard() {
     }, 2000);
     return () => clearInterval(interval);
   }, [selectedModeId, activeMode]);
+  
+  // Fetch active incidents count from backend API
+  useEffect(() => {
+    const fetchIncidents = async () => {
+      try {
+        const res = await fetch("http://localhost:8000/api/incidents");
+        if (res.ok) {
+          const data = await res.json();
+          // Filter active incidents (status is not CLOSED, AUTO_RESOLVED or APPROVED_RESOLVED)
+          const active = data.filter((inc: any) => 
+            inc.resolution_status !== "CLOSED" && 
+            inc.resolution_status !== "AUTO_RESOLVED" && 
+            inc.resolution_status !== "APPROVED_RESOLVED"
+          );
+          setActiveIncidentsCount(active.length);
+        }
+      } catch (err) {
+        console.error("Failed to fetch incidents", err);
+      }
+    };
+    fetchIncidents();
+    const interval = setInterval(fetchIncidents, 5000);
+    return () => clearInterval(interval);
+  }, []);
 
   const handleExecuteAction = (actionText: string) => {
     setExecutedAction(actionText);
@@ -138,6 +163,46 @@ export default function AIOpsDashboard() {
               </span>
             </div>
           )}
+
+          {/* Overall System Status Banner */}
+          <div className={`p-5 rounded-2xl border transition-all duration-300 shadow-sm flex items-center justify-between ${
+            activeIncidentsCount === 0 
+              ? "bg-emerald-50 border-emerald-200 text-emerald-950" 
+              : "bg-rose-50 border-rose-200 text-rose-950"
+          }`}>
+            <div className="flex items-center space-x-4">
+              <div className={`w-11 h-11 rounded-xl flex items-center justify-center border shadow-xs ${
+                activeIncidentsCount === 0 
+                  ? "bg-emerald-100 border-emerald-300" 
+                  : "bg-rose-100 border-rose-300"
+              }`}>
+                {activeIncidentsCount === 0 ? (
+                  <ShieldCheck className="w-6 h-6 text-emerald-600" />
+                ) : (
+                  <AlertTriangle className="w-6 h-6 text-rose-600 animate-bounce" />
+                )}
+              </div>
+              <div>
+                <h3 className="font-extrabold text-sm tracking-tight">
+                  {activeIncidentsCount === 0 ? "All Systems Healthy" : `${activeIncidentsCount} Active Incident${activeIncidentsCount > 1 ? 's' : ''} Detected`}
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5 font-medium">
+                  {activeIncidentsCount === 0 
+                    ? "Sentinel AI monitoring is active. No active incidents detected." 
+                    : `Sentinel has identified ${activeIncidentsCount} active incident${activeIncidentsCount > 1 ? 's' : ''} needing attention.`}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center space-x-3">
+              <span className={`text-[10px] font-extrabold uppercase px-3 py-1 rounded-full font-mono border tracking-wider ${
+                activeIncidentsCount === 0 
+                  ? "bg-emerald-100 border-emerald-300 text-emerald-700" 
+                  : "bg-rose-100 border-rose-300 text-rose-700"
+              }`}>
+                {activeIncidentsCount === 0 ? "MONITORING ACTIVE" : "CRITICAL ALERT"}
+              </span>
+            </div>
+          </div>
 
           {/* Row 1: Incident Summary, Diagnosis, Prediction */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
