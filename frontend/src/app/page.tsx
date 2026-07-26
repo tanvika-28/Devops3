@@ -21,6 +21,7 @@ export default function AIOpsDashboard() {
   const [evidenceTab, setEvidenceTab] = useState<"metrics" | "logs" | "traces">("metrics");
   const [logsList, setLogsList] = useState<any[]>([]);
   const [activeIncidentsCount, setActiveIncidentsCount] = useState<number>(0);
+  const [lastIncidentId, setLastIncidentId] = useState<string | null>(null);
 
   // Update active mode, generate trend data & Weibull reliability curve
   useEffect(() => {
@@ -93,7 +94,7 @@ export default function AIOpsDashboard() {
     return () => clearInterval(interval);
   }, [selectedModeId, activeMode]);
   
-  // Fetch active incidents count from backend API
+  // Fetch active incidents count from backend API and auto-redirect to latest active failure mode page
   useEffect(() => {
     const fetchIncidents = async () => {
       try {
@@ -107,6 +108,38 @@ export default function AIOpsDashboard() {
             inc.resolution_status !== "APPROVED_RESOLVED"
           );
           setActiveIncidentsCount(active.length);
+
+          if (active.length > 0) {
+            const latest = active[0];
+            if (latest.incident_id !== lastIncidentId) {
+              setLastIncidentId(latest.incident_id);
+              const MODE_MAP: Record<string, string> = {
+                "MEMORY_LEAK": "memory_leak",
+                "CPU_SATURATION": "cpu_saturation",
+                "LATENCY_SPIKE": "latency_spike",
+                "ERROR_STORM": "error_storm",
+                "DB_SLOWDOWN": "db_slowdown",
+                "DB_SLOWDOWN_CACHE_STAMPEDE": "db_slowdown",
+                "CACHE_STAMPEDE": "cache_stampede",
+                "QUEUE_BACKUP": "queue_backup",
+                "DEPENDENCY_TIMEOUT": "dependency_timeout",
+                "BAD_DEPLOY": "bad_deploy",
+                "RETRY_STORM": "retry_storm",
+                "DISK_IO_SATURATION": "disk_io_saturation",
+                "CASCADING_FAILURE": "cascading_failure",
+                "UNKNOWN": "unknown"
+              };
+              const fm = latest.failure_mode;
+              if (fm) {
+                const mappedId = MODE_MAP[fm.toUpperCase()];
+                if (mappedId) {
+                  setSelectedModeId(mappedId);
+                }
+              }
+            }
+          } else {
+            setLastIncidentId(null);
+          }
         }
       } catch (err) {
         console.error("Failed to fetch incidents", err);
@@ -115,7 +148,7 @@ export default function AIOpsDashboard() {
     fetchIncidents();
     const interval = setInterval(fetchIncidents, 5000);
     return () => clearInterval(interval);
-  }, []);
+  }, [lastIncidentId]);
 
   const handleExecuteAction = (actionText: string) => {
     setExecutedAction(actionText);

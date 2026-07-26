@@ -58,4 +58,10 @@ def feature_engineering_node(state: AgentState) -> AgentState:
         feats["heap_growth_rate"] = 0.0
         feats["latency_growth_rate"] = 0.0
 
-    return state.evolve(classifier_input=feats)
+    return state.evolve(
+        classifier_input=feats,
+        metric_features=feats,
+        log_features={"target_service": log.get("service", "payment-svc")},
+        trace_features={"failed_span_count": feats.get("failed_span_count", 0.0)}
+    )
+
